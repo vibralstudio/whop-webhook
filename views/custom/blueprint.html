@@ -51,7 +51,7 @@ h2,h3{font-family:var(--display);font-weight:800;font-stretch:125%;text-transfor
 .intro h1 span{display:inline-block;opacity:0;transform:translateY(40%);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes up{to{opacity:1;transform:none}}
 .intro .fb{margin-top:26px;font-size:clamp(15px,1.6vw,19px);color:rgba(255,255,255,.8);opacity:0;animation:up .8s 1.5s ease forwards}
-.intro .fb b{font-family:var(--display);font-weight:800;font-stretch:125%;text-transform:uppercase;color:var(--p1);font-size:1.25em;letter-spacing:.01em}
+.intro .fb b{font-family:var(--display);font-weight:800;font-stretch:125%;text-transform:uppercase;color:var(--accent,var(--gold));font-size:1.25em;letter-spacing:.01em}
 .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;opacity:0;animation:up .8s 1.8s ease forwards}
 .badges span{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.2);backdrop-filter:blur(6px)}
 .scrollcue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.45);opacity:0;animation:up .8s 2.4s ease forwards}
@@ -149,7 +149,7 @@ section.s{padding:110px 0 30px}
 .ig{background:#000;border:1px solid var(--line-2);border-radius:22px;padding:18px 16px;font-size:13px;color:#f5f5f5}
 .ig .row1{display:flex;gap:16px;align-items:center}
 .ig .av{width:72px;height:72px;border-radius:50%;flex:none;padding:3px;background:conic-gradient(var(--p1),var(--p2),var(--p1))}
-.ig .av i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--p3);border:3px solid #000;font-size:28px;color:var(--p1);font-style:normal}
+.ig .av i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--p3);border:3px solid #000;font-size:28px;color:var(--accent,var(--gold));font-style:normal}
 .ig .st{display:flex;gap:16px;flex:1;justify-content:space-around;text-align:center}
 .ig .st b{display:block;font-size:15px}
 .ig .st span{font-size:11.5px;color:#aaa}
@@ -486,6 +486,9 @@ function fallbackCopy(t){var a=document.createElement("textarea");a.value=t;a.st
 
 /* palette */
 var R=document.documentElement.style;R.setProperty("--p1",BP.palette[0]);R.setProperty("--p2",BP.palette[1]);R.setProperty("--p3",BP.palette[2]);
+/* Text in the artist's primary color must stay readable on dark: if that color is too dark, use Vibral gold instead. */
+function lum(h){var m=/^#?([0-9a-f]{6})$/i.exec(h||"");if(!m)return 0;var n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce(function(a,v,i){return a+v*[.2126,.7152,.0722][i]},0)}
+R.setProperty("--accent",lum(BP.palette[0])>=.18?BP.palette[0]:"#c9a24b");
 document.title=BP.artist+" · Growth Blueprint";
 
 /* intro */
