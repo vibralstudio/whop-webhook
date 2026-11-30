@@ -1,0 +1,158 @@
+<style>
+.vb-dock{position:fixed;right:18px;bottom:18px;z-index:45;display:flex;gap:8px;align-items:center}
+.vb-pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 18px;font-weight:700;font-size:13.5px;border:1px solid var(--gold);background:var(--gold);color:#16130a;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.vb-sel{appearance:none;background:rgba(17,17,19,.92);color:var(--ink);border:1px solid var(--line-2);border-radius:999px;padding:11px 16px;font:600 13px var(--body);backdrop-filter:blur(8px);max-width:44vw}
+.vb-old{position:fixed;left:50%;transform:translateX(-50%);top:62px;z-index:44;background:var(--surface-2);border:1px solid var(--gold);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap}
+.vb-old a{color:var(--gold);margin-left:8px;font-weight:700}
+.vbm{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.74);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+.vbm .box{position:relative;background:var(--surface);border:1px solid var(--line-2);border-radius:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:30px 28px}
+.vbm h3{font-size:26px;margin:4px 0 8px}
+.vbm .eb{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.vbm p{margin:0 0 18px;color:var(--text)}
+.vbm label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:14px 0 6px}
+.vbm input,.vbm textarea{width:100%;background:#0d0d0f;border:1px solid var(--line-2);color:var(--ink);border-radius:10px;padding:12px 13px;font:15px var(--body)}
+.vbm textarea{min-height:110px;resize:vertical}
+.vbm input:focus,.vbm textarea:focus{outline:none;border-color:var(--gold)}
+.vbm .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vbm .go{margin-top:20px;width:100%;justify-content:center;display:flex;border-radius:12px;padding:14px;font-weight:800;border:1px solid var(--gold);background:var(--gold);color:#16130a;font-size:15px}
+.vbm .go[disabled]{opacity:.5}
+.vbm .keep{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+.vbm .keep div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.vbm .keep b{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.vbm .price{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:40px;color:var(--ink);margin:8px 0 2px}
+.vbm .err{color:var(--bad);font-size:13.5px;margin-top:10px;min-height:1em}
+.vbm .x{position:absolute;top:14px;right:14px}
+
+.vb-ghost{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 16px;font-weight:700;font-size:13.5px;border:1px solid var(--line-2);background:rgba(17,17,19,.92);color:var(--ink);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.vb-ghost:hover{border-color:var(--gold-soft)}
+.vbm select{width:100%;background:#0d0d0f;border:1px solid var(--line-2);color:var(--ink);border-radius:10px;padding:12px 13px;font:15px var(--body)}
+.vbm .sec{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}
+.vbm .up{display:flex;gap:12px;align-items:center;margin-top:4px}
+.vbm .thumb{width:84px;height:84px;border-radius:12px;border:1px solid var(--line-2);background:#0d0d0f center/cover no-repeat;flex:none;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center}
+.vbm .thumb.logo{background-size:contain;background-origin:content-box;padding:8px}
+.vbm .ub{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.vbm .lk{background:none;border:0;padding:0;color:var(--gold);font-weight:700;font-size:13px}
+.vbm .lk.dim{color:var(--muted)}
+.vbm .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vbm .col{display:flex;flex-direction:column;gap:6px}
+.vbm input[type=color]{height:52px;padding:4px;cursor:pointer}
+.vbm .wt{aspect-ratio:4/5;border-radius:12px;border:1px solid var(--line-2);background:#111 center/cover no-repeat;position:relative;overflow:hidden}
+.vbm .wt span{position:absolute;left:8px;bottom:6px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.vbm .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.vbm .row2{display:flex;gap:10px;align-items:stretch}.vbm .row2 .go{flex:1;width:auto}.vbm .row2 .go.alt{flex:0 0 auto;padding:14px 20px}
+.vbm .go.alt{background:transparent;color:var(--ink);border-color:var(--line-2)}
+@media(max-width:600px){.vb-dock{left:12px;right:12px;justify-content:flex-end;flex-wrap:wrap}.vbm .cols{gap:6px}.vbm .two,.vbm .keep{grid-template-columns:1fr}.vb-old{top:auto;bottom:76px}}
+@media print{.vb-dock,.vb-old{display:none}}
+</style>
+<div class="vb-dock" id="vbDock"></div>
+<div class="vbm" id="vbM" hidden role="dialog" aria-modal="true" aria-labelledby="vbT"><div class="box"><button class="x" id="vbX" aria-label="Close">✕</button><div id="vbBody"></div></div></div>
+<script>
+(function(){
+var VB=__VB__;
+function $(s){return document.querySelector(s)}
+function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var dock=$("#vbDock"),M=$("#vbM"),B=$("#vbBody");
+var h="";
+if(VB.versions.length>1){h+='<select class="vb-sel" id="vbSel" aria-label="Choose a release plan">'+VB.versions.slice().reverse().map(function(v){return '<option value="'+v.n+'"'+(v.n===VB.n?" selected":"")+'>'+(v.kind==="release"?"Release · ":"")+e(v.label||("v"+v.n))+'</option>'}).join("")+'</select>'}
+h+=(VB.v4?'<button class="vb-ghost" id="vbEdit" type="button">✎ Edit my look</button>':'')+'<button class="vb-pill" id="vbNew" type="button">＋ Next release</button>';
+dock.innerHTML=h;
+if(VB.n!==VB.latest){var o=document.createElement("div");o.className="vb-old";o.innerHTML='You’re viewing an older plan.<a href="?">Go to latest →</a>';document.body.appendChild(o)}
+var sel=$("#vbSel");if(sel)sel.onchange=function(){location.href=sel.value==VB.latest?location.pathname:"?v="+sel.value};
+function show(){M.hidden=false;document.body.style.overflow="hidden"}
+function open(pre){show();VB.credits>0?form(pre):unlock()}
+function close(){M.hidden=true;document.body.style.overflow=""}
+$("#vbNew").onclick=function(){open()};if($("#vbEdit"))$("#vbEdit").onclick=editLook;$("#vbX").onclick=close;M.addEventListener("click",function(ev){if(ev.target===M)close()});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!M.hidden)close()});
+function keep(){var bp=window.BP||{};return '<div class="keep"><div><b>Stays locked</b>Your identity, fanbase, world, palette</div><div><b>Rebuilt for the new track</b>Diagnostic, 6 concepts, release plan, 65 captions</div></div>'}
+function unlock(){
+  B.innerHTML='<div class="eb">New release plan</div><h3 id="vbT">New track. New game plan.</h3><p>Drop your next release and your Blueprint rebuilds itself around it, using what worked and what didn’t last time.</p>'+keep()+'<div class="price">$100</div><div style="color:var(--muted);font-size:13px">per release · ready in a few minutes</div>'+
+  (VB.checkout?'<a class="go" href="'+e(VB.checkout)+'" target="_blank" rel="noopener">Unlock my next release →</a><p style="margin:14px 0 0;font-size:13px;color:var(--muted)">Already paid? <a href="#" id="vbRe" style="color:var(--gold)">Check again</a>. It can take a minute.</p>':'<a class="go" href="mailto:contact@vibralstudio.com?subject=Next%20release%20plan">Request my next release plan →</a>');
+  var re=$("#vbRe");if(re)re.onclick=function(ev){ev.preventDefault();location.reload()};
+}
+function form(pre){pre=pre||{};
+  B.innerHTML='<div class="eb">New release plan · '+VB.credits+' credit'+(VB.credits>1?'s':'')+'</div><h3 id="vbT">What’s next?</h3><p>Tell us about the new track. Your plan rebuilds around it.</p>'+keep()+
+  '<div class="two"><div><label for="vbTi">Track title</label><input id="vbTi" autocomplete="off"></div><div><label for="vbDa">Release date</label><input id="vbDa" type="date"></div></div>'+
+  '<label for="vbFi">Upload the track · optional</label><input id="vbFi" type="file" accept="audio/*">'+
+  '<label for="vbNo">How did the last release go?</label><textarea id="vbNo" placeholder="What worked, what flopped, which concept got the most views, what you’re tired of posting…"></textarea>'+
+  '<button class="go" id="vbGo" type="button">Rebuild my plan →</button><div class="err" id="vbEr"></div>';
+  if(pre.title)$("#vbTi").value=pre.title;if(pre.date)$("#vbDa").value=pre.date;
+  $("#vbGo").onclick=submit;
+}
+function submit(){
+  var t=$("#vbTi").value.trim(),d=$("#vbDa").value,n=$("#vbNo").value.trim(),f=$("#vbFi").files[0],er=$("#vbEr"),go=$("#vbGo");
+  if(!t||!d){er.textContent="Add the track title and the release date.";return}
+  go.disabled=true;er.textContent="";go.textContent=f?"Uploading the track…":"Starting…";
+  var up=f?(function(){return fetch("/api/c/"+VB.token+"/upload?field=release&name="+encodeURIComponent(f.name),{method:"POST",headers:{"Content-Type":f.type||"application/octet-stream"},body:f}).then(function(r){if(!r.ok)throw 0;return r.json()})})():Promise.resolve(null);
+  up.then(function(u){return fetch("/api/c/"+VB.token+"/release",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:t,date:d,notes:n,track:u&&u.url})})})
+  .then(function(r){return r.json().then(function(j){return{ok:r.ok,status:r.status,j:j}})})
+  .then(function(x){if(x.ok){location.href=location.pathname;return}if(x.status===402){VB.credits=0;unlock();return}go.disabled=false;go.textContent="Rebuild my plan →";er.textContent=x.j.error==="busy"?"Your plan is already being rebuilt.":"Something went wrong. Try again."},
+   function(){go.disabled=false;go.textContent="Rebuild my plan →";er.textContent="Upload failed. Check your connection and try again."});
+}
+/* ---------- artist profile: look + track vault ---------- */
+var PF=JSON.parse(JSON.stringify(VB.profile||{}));
+function upload(file,field){return fetch("/api/c/"+VB.token+"/upload?field="+field+"&name="+encodeURIComponent(file.name),{method:"POST",headers:{"Content-Type":file.type||"application/octet-stream"},body:file}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return j.url})}
+function save(p){return fetch("/api/c/"+VB.token+"/profile",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function pickImg(cb){var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){if(i.files[0])cb(i.files[0])};i.click()}
+var BPd=window.BP||{},PAL0=window.BP_PAL0||BPd.palette||["#c9a24b","#e8e2d4","#0d0d10"];
+function defWorld(k){var m=(BPd.mood||[])[k];return m&&window.moodArtDefault?window.moodArtDefault(m):"#111"}
+function editLook(){
+  var D=JSON.parse(JSON.stringify(PF)),pal=(D.palette||PAL0).slice(),busy=0;
+  function draw(){
+    var w=D.world||[null,null,null];
+    B.innerHTML='<div class="eb">Your Blueprint</div><h3 id="vbT">Edit my look</h3><p>Your strategy stays the same. Change how your Blueprint looks as your career moves.</p>'+
+    '<div class="sec"><label>Press pic · home screen background</label><div class="up"><div class="thumb" id="pfP" style="'+(D.pressPic?'background-image:url('+e(D.pressPic)+');color:transparent':'')+'">'+(D.pressPic?'':'No photo')+'</div><div class="ub"><button class="lk" id="pfPu" type="button">'+(D.pressPic?'Replace photo':'Upload a photo')+'</button>'+(D.pressPic?'<button class="lk dim" id="pfPx" type="button">Remove</button>':'')+'</div></div><p class="hint">A horizontal or square photo works best. Your name stays on top of it.</p></div>'+
+    '<div class="sec"><label>Logo · optional</label><div class="up"><div class="thumb logo" id="pfL" style="'+(D.logo?'background-image:url('+e(D.logo)+');color:transparent':'')+'">'+(D.logo?'':'No logo')+'</div><div class="ub"><button class="lk" id="pfLu" type="button">'+(D.logo?'Replace logo':'Upload a logo')+'</button>'+(D.logo?'<button class="lk dim" id="pfLx" type="button">Remove</button>':'')+'</div></div><p class="hint">A PNG with a transparent background looks cleanest.</p></div>'+
+    '<div class="sec"><label>Your colors</label><div class="cols">'+["Primary","Light","Base"].map(function(n,k){return '<div class="col"><input type="color" data-pc="'+k+'" value="'+e(pal[k])+'" aria-label="'+n+' color"><span class="hint" style="margin:0">'+n+'</span></div>'}).join("")+'</div>'+(D.palette?'<p class="hint"><button class="lk dim" id="pfCr" type="button">Back to my original colors</button></p>':'')+'</div>'+
+    '<div class="sec"><label>Your world · images</label><div class="cols">'+[0,1,2].map(function(k){var cur=w[k]?'url('+e(w[k])+') center/cover no-repeat':defWorld(k);return '<div class="col"><div class="wt" style="background:'+cur+'"><span>'+(w[k]?'Yours':'Original')+'</span></div><button class="lk" type="button" data-wu="'+k+'">Replace</button>'+(w[k]?'<button class="lk dim" type="button" data-wx="'+k+'">Reset</button>':'')+'</div>'}).join("")+'</div></div>'+
+    '<button class="go" id="pfS" type="button">Save my look →</button><div class="err" id="pfE"></div>';
+    function up(field,cb){pickImg(function(f){if(busy)return;busy=1;$("#pfE").textContent="Uploading…";upload(f,field).then(function(u){busy=0;cb(u);draw()},function(){busy=0;$("#pfE").textContent="Upload failed. Try a smaller image."})})}
+    $("#pfPu").onclick=function(){up("press",function(u){D.pressPic=u})};
+    if($("#pfPx"))$("#pfPx").onclick=function(){delete D.pressPic;draw()};
+    $("#pfLu").onclick=function(){up("logo",function(u){D.logo=u})};
+    if($("#pfLx"))$("#pfLx").onclick=function(){delete D.logo;draw()};
+    document.querySelectorAll("[data-pc]").forEach(function(i){i.oninput=function(){pal[+i.dataset.pc]=i.value;D.palette=pal.slice()};i.onchange=function(){draw()}});
+    if($("#pfCr"))$("#pfCr").onclick=function(){delete D.palette;pal=PAL0.slice();draw()};
+    document.querySelectorAll("[data-wu]").forEach(function(b){b.onclick=function(){var k=+b.dataset.wu;up("world",function(u){D.world=(D.world||[null,null,null]).slice();D.world[k]=u})}});
+    document.querySelectorAll("[data-wx]").forEach(function(b){b.onclick=function(){var k=+b.dataset.wx;D.world=(D.world||[null,null,null]).slice();D.world[k]=null;if(!D.world.some(Boolean))delete D.world;draw()}});
+    $("#pfS").onclick=function(){if(busy)return;var b=$("#pfS");b.disabled=true;b.textContent="Saving…";save(D).then(function(){location.reload()},function(){b.disabled=false;b.textContent="Save my look →";$("#pfE").textContent="Couldn’t save. Check your connection and try again."})};
+  }
+  show();draw();
+}
+/* track vault */
+var AU=null,TL=$("#trackList"),ST=["Idea","In progress","Finished","Released"];
+function fd(d){return d?new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):""}
+function renderTracks(){
+  if(!TL)return;var T=PF.tracks||[];
+  var add='<div style="margin-top:12px"><button class="btn" id="tkAdd" type="button">＋ Add a track</button></div>';
+  if(!T.length){TL.innerHTML='<div class="tempty"><b>No tracks yet</b>Add your unreleased tracks, demos and ideas so they all live in one place.</div>'+add}
+  else TL.innerHTML=T.map(function(t,i){var meta=[t.date?(t.status==="Released"?"Out ":"Planned for ")+fd(t.date):"",t.note].filter(Boolean).join(" · ");
+    return '<div class="trk"><span class="st '+e(t.status.split(" ")[0])+'">'+e(t.status)+'</span><div><div class="tn">'+e(t.title)+'</div>'+(meta?'<div class="tm">'+e(meta)+'</div>':'')+'</div><div class="ta">'+
+    (t.link?'<a class="btn sm" href="'+e(t.link)+'" target="_blank" rel="noopener">Listen ↗</a>':'')+(t.file?'<button class="btn sm" type="button" data-pl="'+i+'">▶ Play</button>':'')+
+    (t.status!=="Released"?'<button class="btn sm primary" type="button" data-tp="'+i+'">Build my plan →</button>':'')+'<button class="btn sm" type="button" data-te="'+i+'">Edit</button></div></div>'}).join("")+add;
+  $("#tkAdd").onclick=function(){trackForm(-1)};
+  TL.querySelectorAll("[data-te]").forEach(function(b){b.onclick=function(){trackForm(+b.dataset.te)}});
+  TL.querySelectorAll("[data-pl]").forEach(function(b){b.onclick=function(){var t=PF.tracks[+b.dataset.pl];if(AU&&AU.src.indexOf(t.file)>-1&&!AU.paused){AU.pause();b.textContent="▶ Play";return}if(AU)AU.pause();TL.querySelectorAll("[data-pl]").forEach(function(x){x.textContent="▶ Play"});AU=new Audio(t.file);AU.play();b.textContent="❚❚ Pause";AU.onended=function(){b.textContent="▶ Play"}}});
+  TL.querySelectorAll("[data-tp]").forEach(function(b){b.onclick=function(){var t=PF.tracks[+b.dataset.tp];open({title:t.title,date:t.date})}});
+}
+function trackForm(i){
+  var t=i>-1?PF.tracks[i]:{title:"",status:"In progress",date:"",link:"",file:"",note:""};
+  show();
+  B.innerHTML='<div class="eb">Your tracks</div><h3 id="vbT">'+(i>-1?'Edit track':'Add a track')+'</h3><p>Keep every track in one place. Building a release plan for one stays a separate step.</p>'+
+  '<label for="tkT">Track name</label><input id="tkT" autocomplete="off" value="'+e(t.title)+'">'+
+  '<label for="tkF">Track file</label><input id="tkF" type="file" accept="audio/*">'+(t.file?'<p class="hint">A file is already attached. Upload a new one to replace it.</p>':'')+
+  '<div class="two"><div><label for="tkD">Release date · optional</label><input id="tkD" type="date" value="'+e(t.date)+'"></div><div><label for="tkS">Status</label><select id="tkS">'+ST.map(function(s){return '<option'+(s===t.status?' selected':'')+'>'+s+'</option>'}).join("")+'</select></div></div>'+
+  '<div class="row2"><button class="go" id="tkS2" type="button">Save track →</button>'+(i>-1?'<button class="go alt" id="tkX" type="button">Delete</button>':'')+'</div><div class="err" id="tkE"></div>';
+  function commit(list){var b=$("#tkS2");b.disabled=true;b.textContent="Saving…";var P=JSON.parse(JSON.stringify(PF));P.tracks=list;
+    save(P).then(function(r){PF=r.profile;renderTracks();M.hidden=true;document.body.style.overflow=""},function(){b.disabled=false;b.textContent="Save track →";$("#tkE").textContent="Couldn’t save. Try again."})}
+  $("#tkS2").onclick=function(){
+    var title=$("#tkT").value.trim(),f=$("#tkF").files[0];
+    if(!title){$("#tkE").textContent="Add the track name.";return}
+    var nt={id:t.id||Math.random().toString(36).slice(2,10),title:title,status:$("#tkS").value,date:$("#tkD").value,link:t.link||"",file:t.file||"",note:t.note||""};
+    var go=function(){var L=(PF.tracks||[]).slice();if(i>-1)L[i]=nt;else L.push(nt);commit(L)};
+    if(f){$("#tkS2").disabled=true;$("#tkS2").textContent="Uploading the track…";upload(f,"track").then(function(u){nt.file=u;go()},function(){$("#tkS2").disabled=false;$("#tkS2").textContent="Save track →";$("#tkE").textContent="Upload failed. Try again."})}else go();
+  };
+  if($("#tkX"))$("#tkX").onclick=function(){if(!confirm("Delete this track?"))return;var L=(PF.tracks||[]).slice();L.splice(i,1);commit(L)};
+}
+if(VB.v4)renderTracks();
+})();
+</script>
