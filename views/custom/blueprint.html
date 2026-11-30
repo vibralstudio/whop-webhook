@@ -83,6 +83,7 @@ h2,h3{font-family:var(--display);font-weight:800;font-stretch:125%;text-transfor
 /* ---------- NAV ---------- */
 .nav{position:sticky;top:0;z-index:30;background:rgba(10,10,11,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
+.beta .nav .wrap{justify-content:center}.beta .nav .links{flex:0 1 auto}
 .nav .mk{font-family:var(--display);font-weight:800;font-stretch:125%;text-transform:uppercase;color:var(--ink);font-size:13px;letter-spacing:.06em;white-space:nowrap}
 .nav .mk span{color:var(--gold)}
 .nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
@@ -334,7 +335,7 @@ section.s{padding:110px 0 30px}
 <body>
 <script type="application/json" id="bp-data">__BP_DATA__</script>
 <script type="application/json" id="pf-data">__PROFILE__</script>
-<script>var V4=__V4__;</script>
+<script>var V4=__V4__;if(__BETA__)document.body.classList.add("beta");</script>
 
 <header class="intro" id="top">
   <div class="press" id="iPress" hidden></div>
