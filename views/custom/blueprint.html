@@ -57,12 +57,15 @@ h2,h3{font-family:var(--display);font-weight:800;font-stretch:125%;text-transfor
 .scrollcue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.45);opacity:0;animation:up .8s 2.4s ease forwards}
 
 /* press pic + logo (artist uploads) */
-.press{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:0;filter:saturate(.75);animation:pressIn 2s .1s ease forwards}
-.press:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 70% 30%,transparent 0%,var(--p3) 85%),linear-gradient(180deg,var(--p3) 0%,transparent 30%,transparent 45%,var(--p3) 100%);opacity:.92}
-@keyframes pressIn{to{opacity:.55}}
-.intro.has-press .orb{opacity:.2}
+.press{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:0;filter:grayscale(.35) brightness(.85);animation:pressIn 2s .1s ease forwards}
+.press:after{content:"";position:absolute;inset:0;background:radial-gradient(110% 85% at 65% 35%,rgba(10,10,11,0) 0%,rgba(10,10,11,.75) 70%,#0a0a0b 100%),linear-gradient(180deg,rgba(10,10,11,.7) 0%,rgba(10,10,11,0) 30%,rgba(10,10,11,.2) 55%,#0a0a0b 100%)}
+@keyframes pressIn{to{opacity:.5}}
+.intro.has-press{background:#0a0a0b}
+.intro.has-press .orb{display:none}
 .intro.has-press .bigsym{display:none}
-.ilogo{display:block;max-height:88px;max-width:min(280px,60vw);object-fit:contain;margin-bottom:18px;opacity:0;animation:up .8s .2s ease forwards;filter:drop-shadow(0 2px 14px rgba(0,0,0,.5))}
+.ilogo{position:absolute;top:13vh;right:6vw;width:min(240px,34vw);max-height:240px;object-fit:contain;opacity:0;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mix-blend-mode:screen;animation:logoIn 1.6s .4s ease forwards;pointer-events:none}
+@keyframes logoIn{to{opacity:.75}}
+@media (max-width:860px){.ilogo{top:9vh;right:5vw;width:min(150px,36vw)}}
 
 /* track vault */
 .tracks{display:grid;gap:10px}
@@ -337,8 +340,8 @@ section.s{padding:110px 0 30px}
   <div class="press" id="iPress" hidden></div>
   <div class="orb a"></div><div class="orb b"></div><div class="grain"></div>
   <div class="bigsym" id="iSym"></div>
+  <img class="ilogo" id="iLogo" alt="" hidden>
   <div class="wrap inner">
-    <img class="ilogo" id="iLogo" alt="" hidden>
     <div class="eyebrow">Custom Growth Blueprint · Built for</div>
     <h1 id="iName"></h1>
     <div class="fb" id="iFb"></div>
@@ -489,7 +492,22 @@ document.title=BP.artist+" · Growth Blueprint";
 $("#iName").innerHTML=BP.artist.split(" ").map(function(w,i){return '<span style="animation-delay:'+(0.45+i*0.22)+'s">'+esc(w)+'</span>'}).join("<br>");
 $("#iSym").textContent=BP.symbol;
 if(PF.pressPic){var ip=$("#iPress");ip.style.backgroundImage="url("+PF.pressPic+")";ip.hidden=false;$("#top").classList.add("has-press")}
-if(PF.logo){var il=$("#iLogo");il.src=PF.logo;il.alt=BP.artist+" logo";il.hidden=false}
+if(PF.logo){var il=$("#iLogo");il.alt=BP.artist+" logo";cleanLogo(PF.logo,function(src){il.src=src;il.hidden=false})}
+/* Logos often come on a flat white or black square: clear that background from the corners so only the logo shows. */
+function cleanLogo(url,done){var im=new Image();im.onload=function(){try{var W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,600/Math.max(W,H));W=Math.round(W*k);H=Math.round(H*k);
+  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);var d=x.getImageData(0,0,W,H),p=d.data;
+  var o=(0)*4,R=p[o],G=p[o+1],B=p[o+2],T=48;if(p[o+3]>=200){
+  var seen=new Uint8Array(W*H),st=[0,W-1,(H-1)*W,H*W-1];
+  while(st.length){var i=st.pop();if(seen[i])continue;seen[i]=1;var j=i*4,dd=Math.abs(p[j]-R)+Math.abs(p[j+1]-G)+Math.abs(p[j+2]-B);if(p[j+3]<10||dd>T*3)continue;
+    p[j+3]=dd<T?0:Math.round(255*(dd-T)/(T*2));var cx=i%W,cy=(i/W)|0;if(cx>0)st.push(i-1);if(cx<W-1)st.push(i+1);if(cy>0)st.push(i-W);if(cy<H-1)st.push(i+W)}}
+  /* Second pass: a plain dark badge behind the logo (black circle, its grey edge) goes too, so only the logo itself shows. */
+  var seen2=new Uint8Array(W*H),q=[];for(var k=0;k<W*H;k++)if(p[k*4+3]<128)q.push(k);
+  while(q.length){var i2=q.pop();if(seen2[i2])continue;seen2[i2]=1;var j2=i2*4,mx=Math.max(p[j2],p[j2+1],p[j2+2]),mn=Math.min(p[j2],p[j2+1],p[j2+2]);
+    if(p[j2+3]>=128&&!((mx-mn<28&&mx<70)||(mx-mn<16&&mx<250)))continue;p[j2+3]=0;var x2=i2%W,y2=(i2/W)|0;if(x2>0)q.push(i2-1);if(x2<W-1)q.push(i2+1);if(y2>0)q.push(i2-W);if(y2<H-1)q.push(i2+W)}
+  for(var z=0;z<W*H;z++){var zj=z*4,zx=Math.max(p[zj],p[zj+1],p[zj+2]),zn=Math.min(p[zj],p[zj+1],p[zj+2]);if(p[zj+3]<255&&zx-zn<40)p[zj+3]=0;else if(zx<75&&zx-zn<30)p[zj+3]=0}
+  /* Thin leftover edge of the badge: peel dim pixels touching transparency, a few passes. */
+  for(var it=0;it<4;it++){var kill=[];for(var y3=1;y3<H-1;y3++)for(var x3=1;x3<W-1;x3++){var i3=y3*W+x3,j3=i3*4;if(!p[j3+3])continue;var m3=Math.max(p[j3],p[j3+1],p[j3+2]);if(p[j3+3]<255||m3<150){if(!p[(i3-1)*4+3]||!p[(i3+1)*4+3]||!p[(i3-W)*4+3]||!p[(i3+W)*4+3])kill.push(j3)}}kill.forEach(function(j){p[j+3]=0})}
+  x.putImageData(d,0,0);done(c.toDataURL("image/png"))}catch(e){done(url)}};im.onerror=function(){done(url)};im.src=url}
 if($("#lyrcRel"))$("#lyrcRel").textContent=(BP.release&&BP.release.title)||"your next release";
 $("#iFb").innerHTML='Welcome to <b>'+esc(BP.fanbase.name)+'</b>.';
 $("#iBadges").innerHTML=BP.badges.map(function(b){return '<span>'+esc(b)+'</span>'}).join("");
