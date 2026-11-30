@@ -82,11 +82,10 @@ h2,h3{font-family:var(--display);font-weight:800;font-stretch:125%;text-transfor
 
 /* ---------- NAV ---------- */
 .nav{position:sticky;top:0;z-index:30;background:rgba(10,10,11,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
-.beta .nav .wrap{justify-content:center}.beta .nav .links{flex:0 1 auto}
+.nav .wrap{display:flex;align-items:center;justify-content:center;gap:18px;height:56px}
 .nav .mk{font-family:var(--display);font-weight:800;font-stretch:125%;text-transform:uppercase;color:var(--ink);font-size:13px;letter-spacing:.06em;white-space:nowrap}
 .nav .mk span{color:var(--gold)}
-.nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0}
 .nav .links::-webkit-scrollbar{display:none}
 .nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:7px 11px;border-radius:7px;white-space:nowrap}
 .nav a:hover{color:var(--ink)}
