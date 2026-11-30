@@ -344,6 +344,8 @@ var STEPS=[
    {id:"relFile",t:"upload",max:1,accept:"audio/*",label:"Upload the track",cap:"MP3 or WAV · we listen before we write",opt:1},
    {id:"unreleased",t:"chips",label:"Finished unreleased tracks in the vault",opts:["0","1–3","4–10","10+"]},
    {id:"planLen",t:"chips",label:"How long should your plan run?",opts:["30 days","45 days","60 days","90 days"]}]},
+ {b:1,q:"What else is in the vault?",sub:"Drop the other tracks you're sitting on. Optional.",parts:[
+   {id:"vault",t:"upload",max:10,accept:"audio/*",label:"Your unreleased tracks",cap:"MP3 or WAV · up to 10 here, you can add the rest in your Blueprint · the file name becomes the track name",opt:1}]},
  /* ---- 3 FAN ---- */
  {b:2,q:"Describe your #1 fan as a human being.",sub:"Age, weekend, style, beliefs.",parts:[{id:"fan",t:"long",ph:"She's 24, spends her weekends…"}]},
  {b:2,q:"What does your fan want to become — and what are they fighting against?",parts:[{id:"become",t:"long",ph:"They want to… They're fighting…"}]},
@@ -359,6 +361,9 @@ var STEPS=[
  {b:3,q:"How do you show up?",sub:"3 photos of you that feel most like you: press pics, fits, live shots.",parts:[
    {id:"photos",t:"upload",max:3,accept:"image/*",label:"Your photos"},
    {id:"refs",t:"text",sm:1,label:"Visual references",ph:"Directors, photographers, films, brands",opt:1,cap:"Leave blank if you don't have any. We'll give you some."}]},
+ {b:3,q:"Your press pic & logo.",sub:"No press pic or logo yet? Skip it, you can add them later.",parts:[
+   {id:"pressPic",t:"upload",max:1,accept:"image/*",label:"Press pic",cap:"Your best shot of you. Horizontal works best.",opt:1},
+   {id:"logo",t:"upload",max:1,accept:"image/*",label:"Logo",cap:"A PNG if you have it.",opt:1}]},
  {b:3,q:"Two quick sliders.",parts:[
    {id:"camera",t:"slider",label:"On camera",l:"Face on camera",r:"Let the music speak"},
    {id:"ai",t:"slider",label:"AI in your content",l:"100% real",r:"100% AI"}]},
