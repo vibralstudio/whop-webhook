@@ -56,6 +56,27 @@ h2,h3{font-family:var(--display);font-weight:800;font-stretch:125%;text-transfor
 .badges span{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.2);backdrop-filter:blur(6px)}
 .scrollcue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.45);opacity:0;animation:up .8s 2.4s ease forwards}
 
+/* press pic + logo (artist uploads) */
+.press{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:0;filter:saturate(.75);animation:pressIn 2s .1s ease forwards}
+.press:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 70% 30%,transparent 0%,var(--p3) 85%),linear-gradient(180deg,var(--p3) 0%,transparent 30%,transparent 45%,var(--p3) 100%);opacity:.92}
+@keyframes pressIn{to{opacity:.55}}
+.intro.has-press .orb{opacity:.2}
+.intro.has-press .bigsym{display:none}
+.ilogo{display:block;max-height:88px;max-width:min(280px,60vw);object-fit:contain;margin-bottom:18px;opacity:0;animation:up .8s .2s ease forwards;filter:drop-shadow(0 2px 14px rgba(0,0,0,.5))}
+
+/* track vault */
+.tracks{display:grid;gap:10px}
+.trk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.trk .tn{font-family:var(--display);font-weight:800;font-stretch:125%;text-transform:uppercase;color:var(--ink);font-size:18px;line-height:1.15}
+.trk .tm{font-size:13px;color:var(--muted);margin-top:3px}
+.trk .st{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--text);white-space:nowrap}
+.trk .st.Finished{border-color:var(--gold);color:var(--gold)}.trk .st.Released{background:var(--gold);border-color:var(--gold);color:#16130a}.trk .st.In{border-color:rgba(134,173,116,.6);color:var(--good)}
+.trk .ta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.trk .ta a,.trk .ta button{text-decoration:none}
+.tempty{border:1px dashed var(--line-2);border-radius:14px;padding:34px 20px;text-align:center;color:var(--muted)}
+.tempty b{display:block;color:var(--ink);font-family:var(--display);font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:20px;margin-bottom:6px}
+@media (max-width:640px){.trk{grid-template-columns:1fr}.trk .ta{justify-content:flex-start}}
+
 /* ---------- NAV ---------- */
 .nav{position:sticky;top:0;z-index:30;background:rgba(10,10,11,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
@@ -309,11 +330,15 @@ section.s{padding:110px 0 30px}
 </head>
 <body>
 <script type="application/json" id="bp-data">__BP_DATA__</script>
+<script type="application/json" id="pf-data">__PROFILE__</script>
+<script>var V4=__V4__;</script>
 
 <header class="intro" id="top">
+  <div class="press" id="iPress" hidden></div>
   <div class="orb a"></div><div class="orb b"></div><div class="grain"></div>
   <div class="bigsym" id="iSym"></div>
   <div class="wrap inner">
+    <img class="ilogo" id="iLogo" alt="" hidden>
     <div class="eyebrow">Custom Growth Blueprint · Built for</div>
     <h1 id="iName"></h1>
     <div class="fb" id="iFb"></div>
@@ -420,6 +445,12 @@ section.s{padding:110px 0 30px}
     </div>
   </div></section>
 
+  <section class="s" id="tracks"><div class="wrap">
+    <div class="sh reveal"><span class="num">09</span><h2>Your tracks</h2></div>
+    <p class="reveal" style="margin:-18px 0 22px;max-width:620px">Every track you're working on, in one place. Add them as you finish them, and build a release plan for any of them when it's time.</p>
+    <div class="tracks reveal" id="trackList"></div>
+  </div></section>
+
   <section class="close">
     <div class="orb a" style="opacity:.18;top:-40vmax"></div>
     <div class="wrap" style="position:relative"><div class="big" id="closeLine"></div><p>Questions? <a href="mailto:contact@vibralstudio.com">contact@vibralstudio.com</a></p><p style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Vibral Studio</p></div>
@@ -431,10 +462,13 @@ section.s{padding:110px 0 30px}
 
 <script>
 var BP=JSON.parse(document.getElementById("bp-data").textContent);
+var PF={};try{PF=JSON.parse(document.getElementById("pf-data").textContent)||{}}catch(e){PF={}}
+var BP_PAL0=BP.palette.slice();if(PF.palette&&PF.palette.length===3)BP.palette=PF.palette.slice();
 var UNI={nightride:"Night Ride",cosmic:"Cosmic Dream",city:"City Lights",lofi:"Lo-Fi Memories",golden:"Golden Hour",underground:"Underground",festival:"Summer Festival",machine:"Dark Machine",nature:"Epic Nature",heaven:"Heaven",organic:"Organic",romance:"Dark Romance"};
 function uniBase(id){return String(id).replace(/-[12]$/,"")}
 var CW=BP.customWorld||null;if(CW)UNI.custom=CW.name||"Your world";
-function moodArt(id){var n=/-2$/.test(id)?2:1;if(uniBase(id)==="custom"&&CW&&CW.imgs&&CW.imgs.length){return "url("+(CW.imgs[n-1]||CW.imgs[0])+") center/cover no-repeat,#111"}return "url(/img/"+uniBase(id)+"-"+n+".jpg) center/cover no-repeat,#111"}
+function moodArt(id){var wi=PF.world?BP.mood.map(uniBase).indexOf(uniBase(id)):-1;if(wi>-1&&PF.world[wi])return "url("+PF.world[wi]+") center/cover no-repeat,#111";return moodArtDefault(id)}
+function moodArtDefault(id){var n=/-2$/.test(id)?2:1;if(uniBase(id)==="custom"&&CW&&CW.imgs&&CW.imgs.length){return "url("+(CW.imgs[n-1]||CW.imgs[0])+") center/cover no-repeat,#111"}return "url(/img/"+uniBase(id)+"-"+n+".jpg) center/cover no-repeat,#111"}
 var MOODN=new Proxy({},{get:function(_,k){return UNI[uniBase(k)]||k}});
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
@@ -454,12 +488,15 @@ document.title=BP.artist+" · Growth Blueprint";
 /* intro */
 $("#iName").innerHTML=BP.artist.split(" ").map(function(w,i){return '<span style="animation-delay:'+(0.45+i*0.22)+'s">'+esc(w)+'</span>'}).join("<br>");
 $("#iSym").textContent=BP.symbol;
+if(PF.pressPic){var ip=$("#iPress");ip.style.backgroundImage="url("+PF.pressPic+")";ip.hidden=false;$("#top").classList.add("has-press")}
+if(PF.logo){var il=$("#iLogo");il.src=PF.logo;il.alt=BP.artist+" logo";il.hidden=false}
 if($("#lyrcRel"))$("#lyrcRel").textContent=(BP.release&&BP.release.title)||"your next release";
 $("#iFb").innerHTML='Welcome to <b>'+esc(BP.fanbase.name)+'</b>.';
 $("#iBadges").innerHTML=BP.badges.map(function(b){return '<span>'+esc(b)+'</span>'}).join("");
 
 /* nav */
-var NAV=[["diagnostic","Diagnostic"],["truths","Disagreements"],["identity","Identity"],["world","World"],["concepts","Concepts"],["game","Rules"],["plan",(BP.planDays||90)+" days"],["captions","Captions"],["start","Start"]];
+var NAV=[["diagnostic","Diagnostic"],["truths","Disagreements"],["identity","Identity"],["world","World"],["concepts","Concepts"],["game","Rules"],["plan",(BP.planDays||90)+" days"],["captions","Captions"],["start","Start"]].concat(V4?[["tracks","Tracks"]]:[]);
+if(!V4){var tkS=document.getElementById("tracks");if(tkS)tkS.remove()}
 $("#navLinks").innerHTML=NAV.map(function(n){return '<a href="#'+n[0]+'" data-nav="'+n[0]+'">'+n[1]+'</a>'}).join("");
 
 /* diagnostic */
