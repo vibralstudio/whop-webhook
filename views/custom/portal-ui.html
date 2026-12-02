@@ -121,11 +121,16 @@ function editLook(){
 /* track vault */
 var AU=null,TL=$("#trackList"),ST=["Idea","In progress","Finished","Released"];
 function fd(d){return d?new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):""}
+/* Show what's next first: Finished, In progress, Idea, then Released. Soonest date first inside each status. Indexes stay the stored ones. */
+var RANK={"Finished":0,"In progress":1,"Idea":2,"Released":3};
+function order(T){return T.map(function(_,i){return i}).sort(function(a,b){var x=T[a],y=T[b],r=(RANK[x.status]||0)-(RANK[y.status]||0);if(r)return r;
+  if(x.status==="Released"){return (y.date||"").localeCompare(x.date||"")||a-b}
+  if(x.date&&y.date)return x.date.localeCompare(y.date)||a-b;if(x.date)return -1;if(y.date)return 1;return a-b})}
 function renderTracks(){
   if(!TL)return;var T=PF.tracks||[];
   var add='<div style="margin-top:12px"><button class="btn" id="tkAdd" type="button">＋ Add a track</button></div>';
   if(!T.length){TL.innerHTML='<div class="tempty"><b>No tracks yet</b>Add your unreleased tracks, demos and ideas so they all live in one place.</div>'+add}
-  else TL.innerHTML=T.map(function(t,i){var meta=[t.date?(t.status==="Released"?"Out ":"Planned for ")+fd(t.date):"",t.note].filter(Boolean).join(" · ");
+  else TL.innerHTML=order(T).map(function(i){var t=T[i];var meta=[t.date?(t.status==="Released"?"Out ":"Planned for ")+fd(t.date):"",t.note].filter(Boolean).join(" · ");
     return '<div class="trk"><span class="st '+e(t.status.split(" ")[0])+'">'+e(t.status)+'</span><div><div class="tn">'+e(t.title)+'</div>'+(meta?'<div class="tm">'+e(meta)+'</div>':'')+'</div><div class="ta">'+
     (t.link?'<a class="btn sm" href="'+e(t.link)+'" target="_blank" rel="noopener">Listen ↗</a>':'')+(t.file?'<button class="btn sm" type="button" data-pl="'+i+'">▶ Play</button>':'')+
     (t.status!=="Released"?'<button class="btn sm primary" type="button" data-tp="'+i+'">Build my plan →</button>':'')+'<button class="btn sm" type="button" data-te="'+i+'">Edit</button></div></div>'}).join("")+add;
