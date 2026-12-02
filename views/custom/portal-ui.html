@@ -144,7 +144,7 @@ function trackForm(i){
   show();
   B.innerHTML='<div class="eb">Your tracks</div><h3 id="vbT">'+(i>-1?'Edit track':'Add a track')+'</h3><p>Keep every track in one place. Building a release plan for one stays a separate step.</p>'+
   '<label for="tkT">Track name</label><input id="tkT" autocomplete="off" value="'+e(t.title)+'">'+
-  '<label for="tkF">Track file</label><input id="tkF" type="file" accept="audio/*">'+(t.file?'<p class="hint">A file is already attached. Upload a new one to replace it.</p>':'')+
+  '<label for="tkF">Track file</label><input id="tkF" type="file" accept="audio/*,.wav,.aif,.aiff,.flac">'+(t.file?'<p class="hint">A file is already attached. Upload a new one to replace it.</p>':'')+
   '<div class="two"><div><label for="tkD">Release date · optional</label><input id="tkD" type="date" value="'+e(t.date)+'"></div><div><label for="tkS">Status</label><select id="tkS">'+ST.map(function(s){return '<option'+(s===t.status?' selected':'')+'>'+s+'</option>'}).join("")+'</select></div></div>'+
   '<div class="row2"><button class="go" id="tkS2" type="button">Save track →</button>'+(i>-1?'<button class="go alt" id="tkX" type="button">Delete</button>':'')+'</div><div class="err" id="tkE"></div>';
   function commit(list){var b=$("#tkS2");b.disabled=true;b.textContent="Saving…";var P=JSON.parse(JSON.stringify(PF));P.tracks=list;
@@ -154,6 +154,7 @@ function trackForm(i){
     if(!title){$("#tkE").textContent="Add the track name.";return}
     var nt={id:t.id||Math.random().toString(36).slice(2,10),title:title,status:$("#tkS").value,date:$("#tkD").value,link:t.link||"",file:t.file||"",note:t.note||""};
     var go=function(){var L=(PF.tracks||[]).slice();if(i>-1)L[i]=nt;else L.push(nt);commit(L)};
+    if(f&&f.size>100*1024*1024){$("#tkE").textContent="This file is over 100 MB. Export an MP3 or a lighter WAV and try again.";return}
     if(f){$("#tkS2").disabled=true;$("#tkS2").textContent="Uploading the track…";upload(f,"track").then(function(u){nt.file=u;go()},function(){$("#tkS2").disabled=false;$("#tkS2").textContent="Save track →";$("#tkE").textContent="Upload failed. Try again."})}else go();
   };
   if($("#tkX"))$("#tkX").onclick=function(){if(!confirm("Delete this track?"))return;var L=(PF.tracks||[]).slice();L.splice(i,1);commit(L)};

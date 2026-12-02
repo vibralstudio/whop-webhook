@@ -341,11 +341,11 @@ var STEPS=[
    {id:"trackFeel",t:"long",label:"What should someone feel in the first 10 seconds of your next track?",ph:"Like driving with the windows down at 3am…"}]},
  {b:1,q:"What's coming next?",parts:[
    {t:"fields",cols:2,fields:[{id:"relTitle",ph:"Next release title",label:"Next release"},{id:"relDate",ph:"",label:"Release date",type:"date"}]},
-   {id:"relFile",t:"upload",max:1,accept:"audio/*",label:"Upload the track",cap:"MP3 or WAV · we listen before we write",opt:1},
+   {id:"relFile",t:"upload",max:1,accept:"audio/*,.wav,.aif,.aiff,.flac",label:"Upload the track",cap:"MP3 or WAV · we listen before we write",opt:1},
    {id:"unreleased",t:"chips",label:"Finished unreleased tracks in the vault",opts:["0","1–3","4–10","10+"]},
    {id:"planLen",t:"chips",label:"How long should your plan run?",opts:["30 days","45 days","60 days","90 days"]}]},
  {b:1,q:"What else is in the vault?",sub:"Drop the other tracks you're sitting on. Optional.",parts:[
-   {id:"vault",t:"upload",max:10,accept:"audio/*",label:"Your unreleased tracks",cap:"MP3 or WAV · up to 10 here, you can add the rest in your Blueprint · the file name becomes the track name",opt:1}]},
+   {id:"vault",t:"upload",max:10,accept:"audio/*,.wav,.aif,.aiff,.flac",label:"Your unreleased tracks",cap:"MP3 or WAV · up to 10 here, you can add the rest in your Blueprint · the file name becomes the track name",opt:1}]},
  /* ---- 3 FAN ---- */
  {b:2,q:"Describe your #1 fan as a human being.",sub:"Age, weekend, style, beliefs.",parts:[{id:"fan",t:"long",ph:"She's 24, spends her weekends…"}]},
  {b:2,q:"What does your fan want to become — and what are they fighting against?",parts:[{id:"become",t:"long",ph:"They want to… They're fighting…"}]},
