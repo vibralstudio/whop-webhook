@@ -32,7 +32,10 @@
 .vbm .thumb.logo{background-size:contain;background-origin:content-box;padding:8px}
 .vbm .ub{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .vbm .lk{background:none;border:0;padding:0;color:var(--gold);font-weight:700;font-size:13px}
-.vbm .lk.dim{color:var(--muted)}
+.vbm .lk.dim{color:var(--muted)}.vbm .lk.red{color:var(--bad)}
+.vbm .warn{border:1px solid rgba(198,91,82,.4);background:rgba(198,91,82,.08);border-radius:12px;padding:12px 14px;color:var(--text);font-size:14px;margin-bottom:6px}.vbm .warn b{color:var(--bad)}
+.vbm label.ck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:600;margin:16px 0 4px;cursor:pointer}.vbm label.ck input{width:18px;height:18px;flex:none;accent-color:var(--bad)}
+.vbm .go.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 .vbm .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .vbm .col{display:flex;flex-direction:column;gap:6px}
 .vbm input[type=color]{height:52px;padding:4px;cursor:pointer}
@@ -104,7 +107,8 @@ function editLook(){
     '<div class="sec"><label>Logo · optional</label><div class="up"><div class="thumb logo" id="pfL" style="'+(D.logo?'background-image:url('+e(D.logo)+');color:transparent':'')+'">'+(D.logo?'':'No logo')+'</div><div class="ub"><button class="lk" id="pfLu" type="button">'+(D.logo?'Replace logo':'Upload a logo')+'</button>'+(D.logo?'<button class="lk dim" id="pfLx" type="button">Remove</button>':'')+'</div></div><p class="hint">A PNG with a transparent background looks cleanest.</p></div>'+
     '<div class="sec"><label>Your colors</label><div class="cols">'+["Primary","Light","Base"].map(function(n,k){return '<div class="col"><input type="color" data-pc="'+k+'" value="'+e(pal[k])+'" aria-label="'+n+' color"><span class="hint" style="margin:0">'+n+'</span></div>'}).join("")+'</div>'+(D.palette?'<p class="hint"><button class="lk dim" id="pfCr" type="button">Back to my original colors</button></p>':'')+'</div>'+
     '<div class="sec"><label>Your world · images</label><div class="cols">'+[0,1,2].map(function(k){var cur=w[k]?'url('+e(w[k])+') center/cover no-repeat':defWorld(k);return '<div class="col"><div class="wt" style="background:'+cur+'"><span>'+(w[k]?'Yours':'Original')+'</span></div><button class="lk" type="button" data-wu="'+k+'">Replace</button>'+(w[k]?'<button class="lk dim" type="button" data-wx="'+k+'">Reset</button>':'')+'</div>'}).join("")+'</div></div>'+
-    '<button class="go" id="pfS" type="button">Save my look →</button><div class="err" id="pfE"></div>';
+    '<button class="go" id="pfS" type="button">Save my look →</button><div class="err" id="pfE"></div>'+
+    '<div class="sec rz"><label>Start over</label><p class="hint">Want to rebuild your Blueprint from zero? You’ll answer the questions again and get a brand new one.</p><button class="lk red" id="pfRz" type="button">Reset my Blueprint</button></div>';
     function up(field,cb){pickImg(function(f){if(busy)return;busy=1;$("#pfE").textContent="Uploading…";upload(f,field).then(function(u){busy=0;cb(u);draw()},function(){busy=0;$("#pfE").textContent="Upload failed. Try a smaller image."})})}
     $("#pfPu").onclick=function(){up("press",function(u){D.pressPic=u})};
     if($("#pfPx"))$("#pfPx").onclick=function(){delete D.pressPic;draw()};
@@ -114,7 +118,18 @@ function editLook(){
     if($("#pfCr"))$("#pfCr").onclick=function(){delete D.palette;pal=PAL0.slice();draw()};
     document.querySelectorAll("[data-wu]").forEach(function(b){b.onclick=function(){var k=+b.dataset.wu;up("world",function(u){D.world=(D.world||[null,null,null]).slice();D.world[k]=u})}});
     document.querySelectorAll("[data-wx]").forEach(function(b){b.onclick=function(){var k=+b.dataset.wx;D.world=(D.world||[null,null,null]).slice();D.world[k]=null;if(!D.world.some(Boolean))delete D.world;draw()}});
+    $("#pfRz").onclick=resetAsk;
     $("#pfS").onclick=function(){if(busy)return;var b=$("#pfS");b.disabled=true;b.textContent="Saving…";save(D).then(function(){location.reload()},function(){b.disabled=false;b.textContent="Save my look →";$("#pfE").textContent="Couldn’t save. Check your connection and try again."})};
+  }
+  function resetAsk(){
+    B.innerHTML='<div class="eb" style="color:var(--bad)">Reset</div><h3 id="vbT">Erase everything and start over?</h3>'+
+    '<p>This deletes your whole Blueprint: your diagnostic, identity, world, concepts, plan, captions, your look and your track vault. You’ll go back to the questionnaire and build a new one from zero.</p>'+
+    '<div class="warn"><b>This can’t be undone.</b> Everything in your current Blueprint will be gone.</div>'+
+    '<label class="ck"><input type="checkbox" id="rzC"> I understand, erase my Blueprint</label>'+
+    '<div class="row2"><button class="go alt" id="rzN" type="button">Cancel</button><button class="go danger" id="rzY" type="button" disabled>Yes, reset my Blueprint</button></div><div class="err" id="rzE"></div>';
+    $("#rzC").onchange=function(){$("#rzY").disabled=!this.checked};
+    $("#rzN").onclick=draw;
+    $("#rzY").onclick=function(){var b=$("#rzY");b.disabled=true;b.textContent="Resetting…";fetch("/api/c/"+VB.token+"/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:"RESET"})}).then(function(r){if(!r.ok)throw 0;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(VB.token)>-1)localStorage.removeItem(k)})}catch(_){}location.href="/c/"+VB.token},function(){b.disabled=false;b.textContent="Yes, reset my Blueprint";$("#rzE").textContent="Couldn’t reset. Check your connection and try again."})};
   }
   show();draw();
 }

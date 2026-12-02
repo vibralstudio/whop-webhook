@@ -6,14 +6,14 @@
 <title>Blueprint Intake</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,600;125,700;125,800;125,900&family=Inter:wght@300;400;500;600;700;800&display=swap">
 <style>
 :root{
   --bg:#0a0a0b;--surface:#111113;--surface-2:#17171a;
   --line:rgba(243,241,234,.08);--line-2:rgba(243,241,234,.16);
   --gold:#c9a24b;--gold-soft:#a98a4c;--gold-dim:rgba(201,162,75,.14);
   --ink:#f3f1ea;--text:#c3c1bb;--muted:#7c7a74;--bad:#c65b52;
-  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --display:'Archivo','Arial Black',sans-serif;
   --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --p1:#c9a24b;--p2:#e8e2d4;--p3:#0d0d10;
   color-scheme:dark;
@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);height:100dvh}
 .stage{display:flex;flex-direction:column;min-width:0;height:100dvh}
 .top{display:flex;align-items:center;gap:18px;padding:18px 40px 0}
-.mark{font-family:var(--display);font-weight:700;color:var(--ink);font-size:14px;letter-spacing:.06em;white-space:nowrap}
+.mark{font-family:var(--display);font-stretch:125%;font-weight:800;color:var(--ink);font-size:13px;letter-spacing:.2em;white-space:nowrap}
 .mark span{color:var(--gold)}
 .blocks{display:flex;gap:6px;flex:1;min-width:0}
 .blk{flex:1;min-width:0}
@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .q.anim{animation:qin .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes qin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .qn{font-size:12px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:12px}
-.q h2{font-family:var(--display);font-weight:700;color:var(--ink);font-size:clamp(24px,3.2vw,36px);line-height:1.12;margin:0 0 10px;letter-spacing:-.005em}
+.q h2{font-family:var(--display);font-stretch:125%;font-weight:800;color:var(--ink);font-size:clamp(21px,2.5vw,30px);line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
 .q .sub{color:var(--muted);margin:0 0 26px;font-size:14.5px}
 .part{margin-top:22px}
 .part:first-of-type{margin-top:0}
@@ -108,7 +108,7 @@ input[type=date].in{color-scheme:dark;font-size:18px}
 .sl{margin-top:4px}
 .sl input{width:100%;accent-color:var(--gold);height:28px}
 .sl .ends{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--text)}
-.sl .val{text-align:center;font-family:var(--display);font-weight:700;color:var(--gold);font-size:15px;margin-top:2px}
+.sl .val{text-align:center;font-family:var(--display);font-stretch:125%;font-weight:700;color:var(--gold);font-size:15px;margin-top:2px}
 
 /* upload */
 .drop{border:1.5px dashed var(--line-2);border-radius:12px;padding:22px;text-align:center;color:var(--muted);transition:border-color .2s;cursor:pointer;display:block}
@@ -143,7 +143,7 @@ input[type=date].in{color-scheme:dark;font-size:18px}
 .pz{position:relative;height:100%;display:flex;flex-direction:column;padding:34px 36px;color:#fff}
 .pz .eyebrow{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.65;font-weight:700}
 .pz .bigsym{position:absolute;right:26px;top:70px;font-size:clamp(90px,13vw,170px);line-height:1;opacity:.16;transition:all .5s}
-.pz .name{font-family:var(--display);font-weight:700;font-size:clamp(34px,5vw,64px);line-height:.95;margin:auto 0 0;word-break:break-word;text-transform:uppercase;letter-spacing:-.01em;transition:opacity .3s}
+.pz .name{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(28px,4vw,52px);line-height:.95;margin:auto 0 0;word-break:break-word;text-transform:uppercase;letter-spacing:-.01em;transition:opacity .3s}
 .pz .name.empty{opacity:.18}
 .pz .genre{margin-top:12px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.75;font-weight:700;min-height:18px}
 .pz .words{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;min-height:30px}
@@ -163,12 +163,18 @@ input[type=date].in{color-scheme:dark;font-size:18px}
 /* welcome / done overlay screens */
 .full{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .full .in-wrap{max-width:620px;width:100%}
-.full h1{font-family:var(--display);font-weight:700;color:var(--ink);font-size:clamp(40px,7vw,76px);line-height:.95;margin:16px 0 18px;letter-spacing:-.01em}
-.full h1 em{font-style:normal;color:var(--gold)}
+.full h1{font-family:var(--display);font-stretch:125%;font-weight:900;color:var(--ink);font-size:clamp(34px,5.4vw,66px);line-height:.98;margin:22px 0 20px;letter-spacing:-.01em;text-transform:uppercase}
+.full h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#f1d48a,#c9a24b 55%,#a8813a);-webkit-background-clip:text;background-clip:text}
+#welcome .pulse{display:block;width:100%;height:46px;margin:0 0 26px;color:var(--gold);opacity:.85}
+#welcome .eyebrow{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.conf{display:flex;gap:12px;align-items:flex-start;margin-top:34px;padding:16px 18px;border:1px solid var(--line-2);border-radius:14px;background:rgba(17,17,19,.7);max-width:560px}
+.conf svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--gold)}
+.conf b{display:block;color:var(--ink);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.conf span{font-size:13.5px;line-height:1.55;color:var(--text)}
 .full p.lead{font-size:17px;color:var(--text);margin:0 0 26px;max-width:520px}
 .facts{display:flex;gap:26px;margin:0 0 30px;flex-wrap:wrap}
 .facts div{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.facts b{display:block;font-family:var(--display);font-weight:700;color:var(--ink);font-size:26px;letter-spacing:0;text-transform:none}
+.facts b{display:block;font-family:var(--display);font-stretch:125%;font-weight:800;color:var(--ink);font-size:22px;letter-spacing:0;text-transform:none}
 .full .btn.primary{padding:15px 26px;font-size:15px}
 .welcome-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .welcome-bg .orb.a{background:var(--gold);opacity:.25}
@@ -179,7 +185,7 @@ input[type=date].in{color-scheme:dark;font-size:18px}
 .done .poster{border:1px solid var(--line);border-radius:16px;aspect-ratio:4/5}
 .steps{list-style:none;padding:0;margin:0 0 28px;counter-reset:s}
 .steps li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);counter-increment:s}
-.steps li:before{content:counter(s,decimal-leading-zero);font-family:var(--display);font-weight:700;color:var(--gold);font-size:15px;min-width:28px}
+.steps li:before{content:counter(s,decimal-leading-zero);font-family:var(--display);font-stretch:125%;font-weight:700;color:var(--gold);font-size:15px;min-width:28px}
 .steps b{color:var(--ink);display:block}
 .steps span{font-size:13.5px;color:var(--muted)}
 .steps li.ok:before{content:"✓"}.steps li.now b:after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:10px;animation:pulse 1s infinite alternate}.steps li.todo{opacity:.4}
@@ -240,7 +246,8 @@ details.dev pre{max-height:280px;overflow:auto;background:var(--surface);border:
   <div class="welcome-bg"><div class="orb a"></div><div class="orb b"></div></div>
   <div class="in-wrap">
     <div class="mark">VIBRAL<span>.</span></div>
-    <h1>Let's build<br>your <em>world.</em></h1>
+    <h1>Let's build<br><em>your world.</em></h1>
+    <svg class="pulse" viewBox="0 0 620 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 23 H70 L80 23 L88 4 L97 42 L105 12 L112 23 H620" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
     <p class="lead">This is how we study you before we write a single line of your Blueprint. Be honest. The rawer the answer, the sharper the strategy.</p>
     <div class="facts">
       <div><b>~9 min</b>to finish</div>
@@ -249,6 +256,7 @@ details.dev pre{max-height:280px;overflow:auto;background:var(--surface);border:
     </div>
     <button class="btn primary" id="startBtn">Start →</button>
     <button class="btn ghost" id="resumeBtn" hidden>Resume where I left off</button>
+    <div class="conf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><div><b>Private &amp; confidential</b><span>Everything you share here and everything in your Blueprint stays between you and Eliot Fallon, owner of Vibral Studio. He only looks at it to improve the product, or if you ask for extra services.</span></div></div>
   </div>
 </section>
 

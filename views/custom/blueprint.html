@@ -329,6 +329,7 @@ section.s{padding:110px 0 30px}
   .cc .ph{aspect-ratio:16/11}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.intro h1 span,.intro .eyebrow,.intro .fb,.badges,.scrollcue{opacity:1;transform:none}}
+.planstart[hidden]{display:none}.planstart{margin:-6px 0 22px;font-size:15px;color:var(--text,#c3c1bb)}.planstart b{color:var(--ink,#f3f1ea)}.planstart a{color:var(--gold,#c9a24b)}
 </style>
 </head>
 <body>
@@ -428,6 +429,7 @@ section.s{padding:110px 0 30px}
 
   <section class="s" id="plan"><div class="wrap">
     <div class="sh reveal"><span class="num">06</span><h2 id="planH">Your 90 days</h2></div>
+    <p class="planstart reveal" id="planStart" hidden></p>
     <div class="phases reveal" id="phases"></div>
     <div class="weeks reveal" id="weeks"></div>
     <div class="wdetail" id="wdetail"></div>
@@ -456,7 +458,7 @@ section.s{padding:110px 0 30px}
 
   <section class="close">
     <div class="orb a" style="opacity:.18;top:-40vmax"></div>
-    <div class="wrap" style="position:relative"><div class="big" id="closeLine"></div><p>Questions? <a href="mailto:contact@vibralstudio.com">contact@vibralstudio.com</a></p><p style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Vibral Studio</p></div>
+    <div class="wrap" style="position:relative"><div class="big" id="closeLine"></div><p>Questions? <a href="mailto:contact@vibralstudio.com">contact@vibralstudio.com</a></p><p style="font-size:12.5px;max-width:560px;margin-left:auto;margin-right:auto;opacity:.75">Private &amp; confidential. This Blueprint stays between you and Eliot Fallon, owner of Vibral Studio. He only looks at it to improve the product, or if you ask for extra services.</p><p style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Vibral Studio</p></div>
   </section>
 </main>
 
@@ -525,6 +527,7 @@ var D=BP.diagnostic;
 $("#dBottle").innerHTML=kw(D.bottleneck);$("#dDetail").textContent=D.detail;$("#dThesis").innerHTML=kw(D.thesis);$("#dThesisD").textContent=D.thesisDetail;
 if(D.factors&&D.factors.length)$("#dFactors").innerHTML='<div class="lbl">What else is holding you back</div>'+D.factors.map(function(f,i){return '<div class="factor"><span class="fn">0'+(i+2)+'</span><div><b>'+kw(f.t)+'</b>'+(f.d?'<span class="fd">'+esc(f.d)+'</span>':'')+'</div></div>'}).join("");
 $("#planH").textContent="Your "+(BP.planDays||90)+" days";
+(function(){var s=BP.plan&&BP.plan[0]&&new Date(BP.plan[0].d+"T12:00:00"),n=new Date();n.setHours(12,0,0,0);if(s&&s-n>7*864e5){var el=$("#planStart");el.hidden=false;el.innerHTML='Your plan starts <b>'+s.toLocaleDateString("en-US",{weekday:"short",month:"long",day:"numeric"})+'</b>, timed to end one week after your release. Until then, start with <a href="#start">Start today</a>.'}})();
 $("#gauges").innerHTML=D.gauges.map(function(g){var c=g.v>=7?"var(--good)":g.v>=5?"var(--gold)":"var(--bad)";return '<div class="gauge"><div class="top"><span class="k">'+esc(g.k)+'</span><span class="v">'+g.v+'<small> /10</small></span></div><div class="bar"><i data-w="'+g.v*10+'" style="background:'+c+'"></i></div><div class="n">'+esc(g.n)+'</div></div>'}).join("");
 
 /* disagreements */
@@ -622,7 +625,7 @@ var selW=curWeek();
 function renderPlan(){
   $("#phases").innerHTML=BP.phases.map(function(ph,i){var ws=BP.plan.filter(function(p){return p.ph===i}),tot=0,dn=0;if(!ws.length)return "";ws.forEach(function(p){p.do.forEach(function(_,k){tot++;if(DONE[p.w+"-"+k])dn++})});return '<div class="phase"><span class="lbl">Phase '+(i+1)+' · W'+ws[0].w+(ws.length>1?'–'+ws[ws.length-1].w:'')+'</span><b>'+esc(ph.n)+'</b><span style="font-size:13px">'+esc(ph.g)+'</span><div class="pbar"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div></div>'}).join("");
   var cw=curWeek();
-  $("#weeks").innerHTML=BP.plan.map(function(p,i){var mk=markFor(p);return '<button type="button" class="wk'+(i===cw?' now':'')+(mk?' mark':'')+'" '+(mk?'data-mark="'+esc(mk)+'"':'')+' aria-pressed="'+(i===selW)+'" data-w="'+i+'"><div class="wn">W'+p.w+'</div><div class="wd">'+fmt(p.d)+'</div><div class="dots">'+p.do.map(function(_,k){return '<i class="'+(DONE[p.w+"-"+k]?'d':'')+'"></i>'}).join("")+'</div></button>'}).join("");
+  $("#weeks").innerHTML=BP.plan.map(function(p,i){var mk=markFor(p);return '<button type="button" class="wk'+(i===cw&&new Date(BP.plan[0].d+"T12:00:00")<=today()?' now':'')+(mk?' mark':'')+'" '+(mk?'data-mark="'+esc(mk)+'"':'')+' aria-pressed="'+(i===selW)+'" data-w="'+i+'"><div class="wn">W'+p.w+'</div><div class="wd">'+fmt(p.d)+'</div><div class="dots">'+p.do.map(function(_,k){return '<i class="'+(DONE[p.w+"-"+k]?'d':'')+'"></i>'}).join("")+'</div></button>'}).join("");
   $$("[data-w]").forEach(function(b){b.onclick=function(){selW=+b.dataset.w;renderPlan()}});
   var p=BP.plan[selW];
   $("#wdetail").innerHTML='<div class="card"><span class="lbl">Week '+p.w+' · '+fmt(p.d,{month:"long",day:"numeric"})+' · '+esc(BP.phases[p.ph].n)+'</span><h3>'+esc(p.t)+'</h3><ul class="tasks">'+p.do.map(function(t,k){var id="t"+p.w+"-"+k;return '<li><input type="checkbox" id="'+id+'" data-t="'+p.w+"-"+k+'" '+(DONE[p.w+"-"+k]?'checked':'')+'><label for="'+id+'">'+esc(t)+'</label></li>'}).join("")+'</ul></div><div class="card goalbox"><span class="lbl">Goal this week</span><div class="big">'+esc(p.goal)+'</div></div>';
