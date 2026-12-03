@@ -96,8 +96,8 @@ var PF=JSON.parse(JSON.stringify(VB.profile||{}));
 /* Upload: small files in one request, big ones (WAV masters) in 8 MB parts with retries. */
 function vbUp(token,file,field,prog){
   var base="/api/c/"+token+"/upload",T=file.type||"application/octet-stream";
-  if(file.size<=8*1024*1024)return fetch(base+"?field="+field+"&name="+encodeURIComponent(file.name),{method:"POST",headers:{"Content-Type":T},body:file}).then(function(r){if(!r.ok)throw "single "+r.status;return r.json()},function(){throw "single network"});
-  return fetch(base+"/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({field:field,name:file.name,type:file.type,size:file.size})}).then(function(r){if(!r.ok)throw "start "+r.status;return r.json()},function(){throw "start network"}).then(function(s){
+  if(file.size<=8*1024*1024)return fetch(base+"?field="+field+"&name="+encodeURIComponent(file.name),{method:"POST",headers:{"Content-Type":T},body:file}).then(function(r){if(r.status===507)throw "storage";if(!r.ok)throw "single "+r.status;return r.json()},function(){throw "single network"});
+  return fetch(base+"/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({field:field,name:file.name,type:file.type,size:file.size})}).then(function(r){if(r.status===507)throw "storage";if(!r.ok)throw "start "+r.status;return r.json()},function(){throw "start network"}).then(function(s){
     var P=s.part,n=Math.ceil(file.size/P),i=0;
     function put(k,tries){return fetch(base+"/"+s.id+"/"+k,{method:"PUT",headers:{"Content-Type":"application/octet-stream"},body:file.slice(k*P,Math.min(file.size,(k+1)*P))}).then(function(r){if(!r.ok)throw "part "+k+" "+r.status},function(){throw "part "+k+" network"}).catch(function(e){if(tries>0)return new Promise(function(z){setTimeout(z,1500)}).then(function(){return put(k,tries-1)});throw e})}
     function next(){if(i>=n)return fetch(base+"/"+s.id+"/done",{method:"POST"}).then(function(r){if(!r.ok)throw "done "+r.status;return r.json()});var k=i++;return put(k,3).then(function(){prog&&prog(Math.round(i/n*100));return next()})}
@@ -181,7 +181,7 @@ function trackForm(i){
     var nt={id:t.id||Math.random().toString(36).slice(2,10),title:title,status:$("#tkS").value,date:$("#tkD").value,link:t.link||"",file:t.file||"",note:t.note||""};
     var go=function(){var L=(PF.tracks||[]).slice();if(i>-1)L[i]=nt;else L.push(nt);commit(L)};
     if(f&&f.size>400*1024*1024){$("#tkE").textContent="This file is over 400 MB. Export a lighter WAV (24-bit) or an MP3 and try again.";return}
-    if(f){$("#tkS2").disabled=true;$("#tkS2").textContent="Uploading the track…";upload(f,"track",function(p){$("#tkS2").textContent="Uploading the track… "+p+"%"}).then(function(u){nt.file=u;go()},function(e){$("#tkS2").disabled=false;$("#tkS2").textContent="Save track →";$("#tkE").textContent="Upload failed. Check your connection and try again."+(e?" ("+e+")":"")})}else go();
+    if(f){$("#tkS2").disabled=true;$("#tkS2").textContent="Uploading the track…";upload(f,"track",function(p){$("#tkS2").textContent="Uploading the track… "+p+"%"}).then(function(u){nt.file=u;go()},function(e){$("#tkS2").disabled=false;$("#tkS2").textContent="Save track →";$("#tkE").textContent=e==="storage"?"Uploads are paused for a moment while we add space. Your track is safe on your device, try again in a few hours.":"Upload failed. Check your connection and try again."+(e?" ("+e+")":"")})}else go();
   };
   if($("#tkX"))$("#tkX").onclick=function(){if(!confirm("Delete this track?"))return;var L=(PF.tracks||[]).slice();L.splice(i,1);commit(L)};
 }

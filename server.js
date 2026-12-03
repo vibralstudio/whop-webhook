@@ -58,9 +58,14 @@ function adminAuth(req, res, next) {
   next();
 }
 
+// Uptime monitors ping this: 200 = site and database OK, 503 = something is down.
 app.get('/health', async (_req, res) => {
-  const count = await getActiveCount();
-  res.json({ status: 'ok', timestamp: new Date().toISOString(), vgbSubscribers: count });
+  try {
+    const count = await Promise.race([getActiveCount(), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 5000))]);
+    res.json({ status: 'ok', timestamp: new Date().toISOString(), vgbSubscribers: count });
+  } catch (e) {
+    res.status(503).json({ status: 'down', error: 'database', timestamp: new Date().toISOString() });
+  }
 });
 
 app.get('/free-blueprint', (_req, res) => {
