@@ -45,6 +45,7 @@
 .vbm .row2{display:flex;gap:10px;align-items:stretch}.vbm .row2 .go{flex:1;width:auto}.vbm .row2 .go.alt{flex:0 0 auto;padding:14px 20px}
 .vbm .done-burst{height:4px;border-radius:9px;margin:-4px 0 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:vbBurst 1.4s ease-out}@keyframes vbBurst{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 .vbm #vbDoneLater{margin-top:10px}
+.vbm .how{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--line-2);border-radius:12px;font-size:14px;color:var(--text)}.vbm .how b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}.vbm .how ol{margin:0 0 8px;padding-left:18px}.vbm .how li{margin:3px 0}.vbm .how i{font-style:normal;color:var(--ink);font-weight:700}.vbm .how span{color:var(--muted);font-size:13px}
 .vbm .go.alt{background:transparent;color:var(--ink);border-color:var(--line-2)}
 @media(max-width:600px){.vb-dock{left:12px;right:12px;justify-content:flex-end;flex-wrap:wrap}.vbm .cols{gap:6px}.vbm .two,.vbm .keep{grid-template-columns:1fr}.vb-old{top:auto;bottom:76px}}
 @media print{.vb-dock,.vb-old{display:none}}
@@ -80,7 +81,7 @@ window.VBdone=function(n){
   $("#vbDoneLater").onclick=close;
 };
 function unlock(){
-  B.innerHTML='<div class="eb">New release plan</div><h3 id="vbT">New track. New game plan.</h3><p>Drop your next release and your Blueprint rebuilds itself around it, using what worked and what didn’t last time.</p>'+keep()+'<div class="price">$100</div><div style="color:var(--muted);font-size:13px">per release · ready in a few minutes</div>'+
+  B.innerHTML='<div class="eb">New release plan</div><h3 id="vbT">New track. New game plan.</h3><p>Drop your next release and your Blueprint rebuilds itself around it, using what worked and what didn’t last time.</p>'+keep()+'<div class="how"><b>After checkout</b><ol><li>Come back here and tap <i>＋ Next release</i></li><li>Give us the track title and release date (and the track if you want)</li><li>Tell us how your last release went</li></ol><span>Your new plan is ready in a few minutes, timed to your release date.</span></div><div class="price">$100</div><div style="color:var(--muted);font-size:13px">per release · ready in a few minutes</div>'+
   (VB.checkout?'<a class="go" href="'+e(VB.checkout)+'" target="_blank" rel="noopener">Unlock my next release →</a><p style="margin:14px 0 0;font-size:13px;color:var(--muted)">Already paid? <a href="#" id="vbRe" style="color:var(--gold)">Check again</a>. It can take a minute.</p>':'<a class="go" href="mailto:contact@vibralstudio.com?subject=Next%20release%20plan">Request my next release plan →</a>');
   var re=$("#vbRe");if(re)re.onclick=function(ev){ev.preventDefault();location.reload()};
 }
