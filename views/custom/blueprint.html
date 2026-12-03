@@ -329,13 +329,14 @@ section.s{padding:110px 0 30px}
   .cc .ph{aspect-ratio:16/11}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.intro h1 span,.intro .eyebrow,.intro .fb,.badges,.scrollcue{opacity:1;transform:none}}
+.planfin[hidden]{display:none}.planfin{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px;padding:18px 22px;border-radius:16px;border:1px solid rgba(201,162,75,.45);background:linear-gradient(120deg,rgba(201,162,75,.16),rgba(201,162,75,.04))}.planfin b{display:block;color:var(--ink,#f3f1ea);font-size:18px;margin:4px 0 2px}.planfin span:not(.lbl){font-size:14px}.planfin button{flex:none;border:0;border-radius:999px;background:var(--gold,#c9a24b);color:#16130a;font-weight:800;padding:12px 20px;font-size:14px;cursor:pointer}@media(max-width:640px){.planfin{flex-direction:column;align-items:flex-start}.planfin button{width:100%}}
 .planstart[hidden]{display:none}.planstart{margin:-6px 0 22px;font-size:15px;color:var(--text,#c3c1bb)}.planstart b{color:var(--ink,#f3f1ea)}.planstart a{color:var(--gold,#c9a24b)}
 </style>
 </head>
 <body>
 <script type="application/json" id="bp-data">__BP_DATA__</script>
 <script type="application/json" id="pf-data">__PROFILE__</script>
-<script>var V4=__V4__;if(__BETA__)document.body.classList.add("beta");</script>
+<script>var V4=__V4__,VN=__VN__,VLATEST=__VLATEST__;if(__BETA__)document.body.classList.add("beta");</script>
 
 <header class="intro" id="top">
   <div class="press" id="iPress" hidden></div>
@@ -430,6 +431,7 @@ section.s{padding:110px 0 30px}
   <section class="s" id="plan"><div class="wrap">
     <div class="sh reveal"><span class="num">06</span><h2 id="planH">Your 90 days</h2></div>
     <p class="planstart reveal" id="planStart" hidden></p>
+    <div class="planfin" id="planFin" hidden><div><span class="lbl">Plan complete · 100%</span><b>You ran the whole plan.</b><span>Keep the momentum. Lock in your next release.</span></div><button type="button" id="planFinGo">Plan my next release →</button></div>
     <div class="phases reveal" id="phases"></div>
     <div class="weeks reveal" id="weeks"></div>
     <div class="wdetail" id="wdetail"></div>
@@ -615,13 +617,15 @@ var CURVES=[["Good","M0,8 C40,12 120,20 200,26","var(--good)","Flat line: people
 $("#curves").innerHTML=CURVES.map(function(c){return '<div class="card"><span class="lbl" style="color:'+c[2]+'">'+c[0]+'</span><svg viewBox="0 0 200 86" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="84" x2="200" y2="84" stroke="rgba(243,241,234,.15)"/><path class="ln" d="'+c[1]+'" stroke="'+c[2]+'"/></svg><p>'+c[3]+'</p></div>'}).join("");
 
 /* plan */
-var DONE=store("done")||{};
+var DKEY=VN>1?"done-v"+VN:"done",DONE=store(DKEY)||{};
 function fmt(d,o){return new Date(d+"T12:00:00").toLocaleDateString("en-US",o||{month:"short",day:"numeric"})}
 function today(){var t=new Date();t.setHours(12,0,0,0);return t}
 function curWeek(){var t=today(),w=0;BP.plan.forEach(function(p,i){if(new Date(p.d+"T12:00:00")<=t)w=i});return w}
 var REL=new Date(BP.release.date+"T12:00:00"),PRE=new Date(BP.release.presaveOpen+"T12:00:00");
 function markFor(p){var s=new Date(p.d+"T12:00:00"),e=new Date(s.getTime()+6*864e5);var m=[];[[PRE,"PRE-SAVE"],[REL,BP.release.title.toUpperCase()]].forEach(function(x){if(x[0]>=s&&x[0]<=e)m.push(x[1])});if(p.t==="New York")m.push("NYC");return m.join(" · ")}
 var selW=curWeek();
+function planCount(){var n=0;BP.plan.forEach(function(p){n+=p.do.length});return n}
+function planDone(){return BP.plan.every(function(p){return p.do.every(function(_,k){return DONE[p.w+"-"+k]})})}
 function renderPlan(){
   $("#phases").innerHTML=BP.phases.map(function(ph,i){var ws=BP.plan.filter(function(p){return p.ph===i}),tot=0,dn=0;if(!ws.length)return "";ws.forEach(function(p){p.do.forEach(function(_,k){tot++;if(DONE[p.w+"-"+k])dn++})});return '<div class="phase"><span class="lbl">Phase '+(i+1)+' · W'+ws[0].w+(ws.length>1?'–'+ws[ws.length-1].w:'')+'</span><b>'+esc(ph.n)+'</b><span style="font-size:13px">'+esc(ph.g)+'</span><div class="pbar"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div></div>'}).join("");
   var cw=curWeek();
@@ -629,9 +633,11 @@ function renderPlan(){
   $$("[data-w]").forEach(function(b){b.onclick=function(){selW=+b.dataset.w;renderPlan()}});
   var p=BP.plan[selW];
   $("#wdetail").innerHTML='<div class="card"><span class="lbl">Week '+p.w+' · '+fmt(p.d,{month:"long",day:"numeric"})+' · '+esc(BP.phases[p.ph].n)+'</span><h3>'+esc(p.t)+'</h3><ul class="tasks">'+p.do.map(function(t,k){var id="t"+p.w+"-"+k;return '<li><input type="checkbox" id="'+id+'" data-t="'+p.w+"-"+k+'" '+(DONE[p.w+"-"+k]?'checked':'')+'><label for="'+id+'">'+esc(t)+'</label></li>'}).join("")+'</ul></div><div class="card goalbox"><span class="lbl">Goal this week</span><div class="big">'+esc(p.goal)+'</div></div>';
-  $$("[data-t]").forEach(function(c){c.onchange=function(){DONE[c.dataset.t]=c.checked;store("done",DONE);renderPlan()}});
+  var fin=$("#planFin");if(fin){var ok=planDone()&&VLATEST;fin.hidden=!ok;if(ok&&$("#planStart"))$("#planStart").hidden=true}
+  $$("[data-t]").forEach(function(c){c.onchange=function(){var was=planDone();DONE[c.dataset.t]=c.checked;store(DKEY,DONE);renderPlan();if(!was&&planDone()&&VLATEST&&window.VBdone)setTimeout(function(){window.VBdone(planCount())},450)}});
 }
 renderPlan();
+if($("#planFinGo"))$("#planFinGo").onclick=function(){if(window.VBdone)window.VBdone(planCount())};
 setTimeout(function(){var b=$('[data-w="'+selW+'"]');if(b)b.parentNode.scrollLeft=Math.max(0,b.offsetLeft-20)},50);
 var daysTo=Math.ceil((REL-today())/864e5);
 $("#relcard").innerHTML='<div class="cd"><b>'+(daysTo>0?daysTo:"OUT")+'</b><span>'+(daysTo>0?(daysTo===1?"day until ":"days until ")+esc(BP.release.title):esc(BP.release.title)+" is out")+'</span></div><div><span class="lbl">Release system · '+esc(BP.release.title)+' · '+fmt(BP.release.date,{month:"long",day:"numeric"})+'</span><ol class="relsteps">'+BP.release.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ol></div>';
@@ -647,9 +653,9 @@ function renderCaps(){
 renderCaps();
 
 /* day 1 */
-var D1=store("d1")||{};
+var D1KEY=VN>1?"d1-v"+VN:"d1",D1=store(D1KEY)||{};
 $("#day1").innerHTML=BP.dayOne.map(function(t,k){return '<li><input type="checkbox" id="d1-'+k+'" data-d1="'+k+'" '+(D1[k]?'checked':'')+'><label for="d1-'+k+'">'+esc(t)+'</label></li>'}).join("");
-$$("[data-d1]").forEach(function(c){c.onchange=function(){D1[c.dataset.d1]=c.checked;store("d1",D1)}});
+$$("[data-d1]").forEach(function(c){c.onchange=function(){D1[c.dataset.d1]=c.checked;store(D1KEY,D1)}});
 
 $("#closeLine").innerHTML="Let's make something <em class=\"kw\">iconic.</em>";
 

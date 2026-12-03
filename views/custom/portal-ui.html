@@ -43,6 +43,8 @@
 .vbm .wt span{position:absolute;left:8px;bottom:6px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .vbm .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .vbm .row2{display:flex;gap:10px;align-items:stretch}.vbm .row2 .go{flex:1;width:auto}.vbm .row2 .go.alt{flex:0 0 auto;padding:14px 20px}
+.vbm .done-burst{height:4px;border-radius:9px;margin:-4px 0 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:vbBurst 1.4s ease-out}@keyframes vbBurst{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+.vbm #vbDoneLater{margin-top:10px}
 .vbm .go.alt{background:transparent;color:var(--ink);border-color:var(--line-2)}
 @media(max-width:600px){.vb-dock{left:12px;right:12px;justify-content:flex-end;flex-wrap:wrap}.vbm .cols{gap:6px}.vbm .two,.vbm .keep{grid-template-columns:1fr}.vb-old{top:auto;bottom:76px}}
 @media print{.vb-dock,.vb-old{display:none}}
@@ -56,7 +58,7 @@ function $(s){return document.querySelector(s)}
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var dock=$("#vbDock"),M=$("#vbM"),B=$("#vbBody");
 var h="";
-if(VB.versions.length>1){h+='<select class="vb-sel" id="vbSel" aria-label="Choose a release plan">'+VB.versions.slice().reverse().map(function(v){return '<option value="'+v.n+'"'+(v.n===VB.n?" selected":"")+'>'+(v.kind==="release"?"Release · ":"")+e(v.label||("v"+v.n))+'</option>'}).join("")+'</select>'}
+if(VB.versions.length>1){h+='<select class="vb-sel" id="vbSel" aria-label="Choose a release plan">'+VB.versions.slice().reverse().map(function(v){return '<option value="'+v.n+'"'+(v.n===VB.n?" selected":"")+'>'+e(v.label||("Plan "+v.n))+(v.n===VB.latest?" · current":"")+'</option>'}).join("")+'</select>'}
 h+=(VB.v4?'<button class="vb-ghost" id="vbEdit" type="button">✎ Edit my look</button>':'')+'<button class="vb-pill" id="vbNew" type="button">＋ Next release</button>';
 dock.innerHTML=h;
 if(VB.n!==VB.latest){var o=document.createElement("div");o.className="vb-old";o.innerHTML='You’re viewing an older plan.<a href="?">Go to latest →</a>';document.body.appendChild(o)}
@@ -67,6 +69,16 @@ function close(){M.hidden=true;document.body.style.overflow=""}
 $("#vbNew").onclick=function(){open()};if($("#vbEdit"))$("#vbEdit").onclick=editLook;$("#vbX").onclick=close;M.addEventListener("click",function(ev){if(ev.target===M)close()});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!M.hidden)close()});
 function keep(){var bp=window.BP||{};return '<div class="keep"><div><b>Stays locked</b>Your identity, fanbase, world, palette</div><div><b>Rebuilt for the new track</b>Diagnostic, 6 concepts, release plan, 65 captions</div></div>'}
+/* Whole plan checked off: celebrate and push the next release. The new plan becomes the main one; this one stays in the menu. */
+window.VBdone=function(n){
+  show();
+  B.innerHTML='<div class="done-burst" aria-hidden="true"></div><div class="eb">Release plan · 100% done</div><h3 id="vbT">You ran the whole plan.</h3>'+
+  '<p>'+(n?n+' tasks, every week, all checked. ':'')+'Keep the momentum going while your page is warm.</p>'+
+  '<div class="keep"><div><b>Your next plan</b>Built around your next track, timed to its release date, even if it’s months away</div><div><b>This plan</b>Stays saved in your Blueprint menu</div></div>'+
+  '<button class="go" id="vbDoneGo" type="button">Plan my next release →</button><button class="go alt" id="vbDoneLater" type="button">Later</button>';
+  $("#vbDoneGo").onclick=function(){VB.credits>0?form():unlock()};
+  $("#vbDoneLater").onclick=close;
+};
 function unlock(){
   B.innerHTML='<div class="eb">New release plan</div><h3 id="vbT">New track. New game plan.</h3><p>Drop your next release and your Blueprint rebuilds itself around it, using what worked and what didn’t last time.</p>'+keep()+'<div class="price">$100</div><div style="color:var(--muted);font-size:13px">per release · ready in a few minutes</div>'+
   (VB.checkout?'<a class="go" href="'+e(VB.checkout)+'" target="_blank" rel="noopener">Unlock my next release →</a><p style="margin:14px 0 0;font-size:13px;color:var(--muted)">Already paid? <a href="#" id="vbRe" style="color:var(--gold)">Check again</a>. It can take a minute.</p>':'<a class="go" href="mailto:contact@vibralstudio.com?subject=Next%20release%20plan">Request my next release plan →</a>');
