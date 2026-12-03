@@ -295,6 +295,19 @@ details.dev pre{max-height:280px;overflow:auto;background:var(--surface);border:
 
 
 <script>
+/* Upload: small files in one request, big ones (WAV masters) in 8 MB parts with retries. */
+function vbUp(token,file,field,prog){
+  var base="/api/c/"+token+"/upload",T=file.type||"application/octet-stream";
+  if(file.size<=8*1024*1024)return fetch(base+"?field="+field+"&name="+encodeURIComponent(file.name),{method:"POST",headers:{"Content-Type":T},body:file}).then(function(r){if(!r.ok)throw 0;return r.json()});
+  return fetch(base+"/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({field:field,name:file.name,type:file.type,size:file.size})}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(s){
+    var P=s.part,n=Math.ceil(file.size/P),i=0;
+    function put(k,tries){return fetch(base+"/"+s.id+"/"+k,{method:"PUT",headers:{"Content-Type":"application/octet-stream"},body:file.slice(k*P,Math.min(file.size,(k+1)*P))}).then(function(r){if(!r.ok)throw 0},function(e){throw e}).catch(function(e){if(tries>0)return new Promise(function(z){setTimeout(z,1500)}).then(function(){return put(k,tries-1)});throw e})}
+    function next(){if(i>=n)return fetch(base+"/"+s.id+"/done",{method:"POST"}).then(function(r){if(!r.ok)throw 0;return r.json()});var k=i++;return put(k,3).then(function(){prog&&prog(Math.round(i/n*100));return next()})}
+    return next();
+  });
+}
+</script>
+<script>
 /* ===================== DATA ===================== */
 var BLOCKS=["You","Your sound","Your fan","Your world","Where you're at"];
 
@@ -518,7 +531,8 @@ function wire(s){
       files[id]=files[id]||[];
       if(p.max===1&&list.length){files[id]=[];A._up&&(A._up[id]=[])}
       Array.prototype.slice.call(list).forEach(function(f){if(files[id].length+ups(id).filter(function(u){return !u.local}).length>=p.max&&p.max>1)return;var x={f:f,url:URL.createObjectURL(f),busy:1};files[id].push(x);
-        fetch("/api/c/"+VB.token+"/upload?field="+id+"&name="+encodeURIComponent(f.name),{method:"POST",headers:{"Content-Type":f.type||"application/octet-stream"},body:f}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(u){x.busy=0;x.srv=u.url;ups(id).push({name:f.name,url:u.url});save();renderThumbs()},function(){x.busy=0;x.fail=1;renderThumbs();toastErr("Upload failed for "+f.name+". Try again.")});
+        if(f.size>400*1024*1024){x.busy=0;x.fail=1;toastErr(f.name+" is over 400 MB. Export a lighter WAV or an MP3.");return}
+        vbUp(VB.token,f,id).then(function(u){x.busy=0;x.srv=u.url;ups(id).push({name:f.name,url:u.url});save();renderThumbs()},function(){x.busy=0;x.fail=1;renderThumbs();toastErr("Upload failed for "+f.name+". Try again.")});
       });
       A[id]=files[id].map(function(x){return x.f.name});save();renderThumbs();validate(true);if(id==="customImgs"){commit()}
     };
